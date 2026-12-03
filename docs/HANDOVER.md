@@ -30,8 +30,13 @@ Test data: any CSV with the AI4I columns (`Type, Air temperature [K], Process te
 ## How to update the AI model
 Retrain with `ai-service/training/train.py` under a new version, compare `reports/evaluation.json`, switch `MODEL_DIR`, and deploy. Roll back by pointing `MODEL_DIR` at the previous version. Every prediction records its model name and version. See `AI_MODEL.md` §9.
 
-## Live deployment status
-See the final message of the hand-over conversation and the Render dashboard (service `qualiforge-ai`).
+## Live deployment status (4 Dec 2026)
+- **URL:** https://qualiforge-ai.onrender.com (Render, free plan, region Singapore, service `qualiforge-ai`, commit `4d4e102`)
+- The build succeeded, including the in-image model load check (`model ok 1.0.0`). All 26 migrations ran. nginx, php-fpm, the queue worker and the AI service are running under supervisord.
+- Two startup bugs were found on the first live boot and fixed: the AI service rejected lower-case `LOG_LEVEL`, and the nginx `fastcgi_params` include path was relative.
+- Public smoke checks: `/up` returns 200, the welcome, login and subscription pages work over HTTPS with no mixed content, `/.env` returns 403, the model artifact isn't served (404), and protected routes redirect to login.
+- Auto-deploy: the service was created from the public repo URL, so GitHub pushes do **not** trigger deploys. Use Render → Manual Deploy → "Deploy latest commit", or connect the GitHub account to Render.
+- Free-plan behaviour: it sleeps after about 15 minutes idle (the first request takes about 1 minute) and data resets on every deploy or restart.
 
 ## Still needed from the owner
 1. **Production hosting decision.** The Render free plan resets data and sleeps when idle. For real customers: a paid Render instance with a disk at `/data`, or a VPS with the compose stack and a domain.
