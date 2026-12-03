@@ -70,7 +70,7 @@ class AiPredictionService
             }
         }
 
-        [$summary, $payload] = $this->aggregate($results, $extracted, $model, $modelCard, array_values(array_unique($warnings)));
+        [$summary, $payload] = $this->aggregate($results, $extracted, $model, $modelCard, $this->mergeWarnings($warnings));
 
         $prediction->forceFill([
             'status' => Prediction::STATUS_COMPLETED,
@@ -92,6 +92,30 @@ class AiPredictionService
         ]);
 
         return $prediction;
+    }
+
+    /**
+     * Batch responses each report "N record(s) have …"; sum N per message.
+     */
+    private function mergeWarnings(array $warnings): array
+    {
+        $counts = [];
+        $other = [];
+
+        foreach ($warnings as $w) {
+            if (preg_match('/^(\d+) record\(s\) (.+)$/', $w, $m)) {
+                $counts[$m[2]] = ($counts[$m[2]] ?? 0) + (int) $m[1];
+            } else {
+                $other[] = $w;
+            }
+        }
+
+        $merged = [];
+        foreach ($counts as $rest => $n) {
+            $merged[] = "{$n} record(s) {$rest}";
+        }
+
+        return array_values(array_unique(array_merge($merged, $other)));
     }
 
     private function aggregate(array $results, array $extracted, array $model, array $modelCard, array $warnings): array

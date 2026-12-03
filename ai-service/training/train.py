@@ -80,6 +80,10 @@ def load_data(args) -> tuple[pd.DataFrame, dict]:
     if args.data:
         path = Path(args.data)
         source = {"type": "local_file", "path": str(path.name)}
+        if args.data_origin_hf:
+            # Local copy of a Hugging Face file (verified by the operator).
+            source = {"type": "huggingface", "repo": args.data_origin_hf, "file": DEFAULT_HF_FILE,
+                      "revision": args.hf_revision, "retrieved_as": "verified local copy"}
     else:
         from huggingface_hub import hf_hub_download
 
@@ -300,6 +304,7 @@ RAW_COLS_FOR_MISSING = ["product_type"] + NUMERIC_FEATURES + [TARGET]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", help="Local CSV path (skips Hugging Face download)")
+    parser.add_argument("--data-origin-hf", help="HF dataset repo the --data file was copied from")
     parser.add_argument("--hf-repo", default=DEFAULT_HF_REPO)
     parser.add_argument("--hf-revision", default="main")
     parser.add_argument("--out", default=str(ROOT / "models" / MODEL_VERSION))
@@ -350,17 +355,23 @@ def main():
         print(f"{name:24s} cv PR-AUC {cv_pr.mean():.4f}±{cv_pr.std():.4f}  "
               f"val PR-AUC {results[name]['validation']['pr_auc']:.4f}  val F1 {results[name]['validation']['f1']:.4f}")
 
+    # Selection uses only training-fold CV (5 folds, more stable than one
+    # validation split). If LightGBM's mean CV PR-AUC is within one standard
+    # deviation of the best model's, it is preferred: the difference is not
+    # statistically meaningful and LightGBM provides exact per-prediction
+    # TreeSHAP explanations. The test split is never used for selection.
     selectable = {k: v for k, v in results.items() if k != "dummy_prior"}
-    best_name = max(selectable, key=lambda k: (selectable[k]["validation"]["pr_auc"], selectable[k]["cv_pr_auc_mean"]))
-    # Prefer LightGBM when within 0.01 PR-AUC of the best: it provides exact
-    # per-prediction SHAP explanations and fast CPU inference.
-    if best_name != "lightgbm" and (
-        selectable[best_name]["validation"]["pr_auc"] - selectable["lightgbm"]["validation"]["pr_auc"] <= 0.01
-    ):
-        selection_note = f"{best_name} best on validation PR-AUC but LightGBM within 0.01; LightGBM chosen for explainability."
+    best_name = max(selectable, key=lambda k: selectable[k]["cv_pr_auc_mean"])
+    best = selectable[best_name]
+    gap = best["cv_pr_auc_mean"] - selectable["lightgbm"]["cv_pr_auc_mean"]
+    if best_name != "lightgbm" and gap <= best["cv_pr_auc_std"]:
+        selection_note = (
+            f"{best_name} had the highest mean CV PR-AUC ({best['cv_pr_auc_mean']}), but LightGBM was within one "
+            f"CV standard deviation (gap {gap:.4f} <= {best['cv_pr_auc_std']}); LightGBM chosen for per-prediction explainability."
+        )
         best_name = "lightgbm"
     else:
-        selection_note = f"{best_name} selected on validation PR-AUC (tie-break: CV PR-AUC)."
+        selection_note = f"{best_name} selected on mean 5-fold CV PR-AUC."
     model, threshold = fitted[best_name]
     print("Selected:", best_name, "| threshold", round(threshold, 4), "|", selection_note)
 

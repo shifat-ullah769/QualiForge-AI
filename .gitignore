@@ -35,3 +35,6 @@ Thumbs.db
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Raw training data (download from Hugging Face; see docs/AI_MODEL.md)
+ai-service/data/
