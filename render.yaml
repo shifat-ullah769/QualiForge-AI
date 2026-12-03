@@ -1,0 +1,22 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Dashboard -> New -> Blueprint -> select this repository.
+services:
+  - type: web
+    name: qualiforge-ai
+    runtime: docker
+    dockerfilePath: ./docker/allinone/Dockerfile
+    dockerContext: .
+    plan: free            # free instances sleep when idle and have no persistent disk
+    region: singapore
+    branch: main
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: ADMIN_EMAIL
+        sync: false       # entered in the dashboard, never committed
+      - key: ADMIN_PASSWORD
+        sync: false       # min. 12 characters
+      - key: APP_KEY
+        sync: false       # optional: `php artisan key:generate --show`; generated at boot if empty
