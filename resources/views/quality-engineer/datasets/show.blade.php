@@ -326,7 +326,7 @@
                     @csrf
 
                     <button type="submit" class="qf-validate-button">
-                        Run Prediction
+                        {{ config('qualiforge.prediction_mode') === 'ai' ? 'Run AI Prediction' : 'Run Demo Prediction' }}
                     </button>
                 </form>
                 @endif

@@ -173,7 +173,8 @@ class QualityReportController extends Controller
                     'predicted_defect_rate' => data_get($summary, 'predicted_defect_rate'),
                     'predicted_defect_records' => data_get($summary, 'predicted_defect_records'),
                     'risk_level' => data_get($summary, 'risk_level'),
-                    'demo_mode' => data_get($payload, 'demo_mode', false),
+                    'demo_mode' => $prediction->isDemo(),
+                    'source' => $prediction->sourceLabel(),
                     'completed_at' => $prediction->completed_at,
                 ];
             });
