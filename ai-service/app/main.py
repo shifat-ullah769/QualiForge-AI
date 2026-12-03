@@ -28,7 +28,8 @@ from qualiforge_ml.schema import MODEL_FEATURES, NUMERIC_FEATURES, validate_reco
 API_VERSION = "v1"
 MAX_RECORDS = int(os.getenv("AI_MAX_RECORDS_PER_REQUEST", "5000"))
 
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip().upper()
+logging.basicConfig(level=_LEVEL if _LEVEL in logging.getLevelNamesMapping() else "INFO", format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("qualiforge.ai")
 
 STATE: dict = {"bundle": None, "load_error": None}
