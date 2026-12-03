@@ -5,6 +5,22 @@
 QualiForge AI is a web-based platform designed to help manufacturing organizations
 transform production data into meaningful quality insights using machine learning.
 
+## Status (December 2026)
+
+| Area | State |
+|---|---|
+| Laravel application (roles, companies, datasets, defects, inspections, reports, corrective actions, subscriptions) | Complete |
+| AI failure-risk model (LightGBM, AI4I 2020) | Trained and evaluated: test PR-AUC 0.891, F1 0.868 |
+| AI inference service (`ai-service/`, FastAPI) | Complete, 18 tests |
+| Laravel ↔ AI integration (queued, demo/AI separated) | Complete, 11 integration tests |
+| Docker (compose stack + all-in-one image) | `docker-compose.yml`, `docker/allinone`, `render.yaml` |
+
+Documentation (`docs/`):
+[AI model](docs/AI_MODEL.md) · [AI API](docs/AI_API.md) · [Laravel integration](docs/LARAVEL_INTEGRATION.md) ·
+[Docker & deployment](docs/DOCKER_AND_DEPLOYMENT.md) · [QA report](docs/QA_REPORT.md) · [Handover](docs/HANDOVER.md)
+
+Quick start (Docker, production): `cp .env.docker.example .env.docker` → fill secrets → `docker compose --env-file .env.docker up -d --build`.
+
 ## Project Overview
 
 The platform aims to connect manufacturing production data with machine learning
