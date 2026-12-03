@@ -360,7 +360,7 @@
         $defectRecords = (int) ($summary['predicted_defect_records'] ?? 0);
         $totalRecords = (int) ($summary['total_records'] ?? 0);
 
-        $isDemo = (bool) ($payload['demo_mode'] ?? false);
+        $isDemo = $prediction->isDemo();
         @endphp
 
         <div class="qf-pd-container">
@@ -392,6 +392,9 @@
                 </div>
             </div>
 
+            @if ($prediction->isAi())
+            @include('predictions.partials.ai-result', ['prediction' => $prediction, 'canRetry' => true])
+            @else
             @if ($isDemo)
             <div class="qf-pd-demo">
                 <strong>DEMO MODE:</strong>
@@ -532,6 +535,7 @@
                 @endif
             </div>
 
+            @endif
         </div>
     </div>
 </x-app-layout>

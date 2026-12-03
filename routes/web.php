@@ -86,6 +86,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
 
         Route::post('/datasets/{datasetId}/predict', [PredictionController::class, 'store'])
             ->whereNumber('datasetId')
+            ->middleware('throttle:10,1')
             ->name('predictions.store');
 
         Route::get('/predictions/{id}', [PredictionController::class, 'show'])
@@ -95,6 +96,11 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
         Route::get('/predictions/{id}/pdf', [PredictionController::class, 'download'])
             ->whereNumber('id')
             ->name('predictions.pdf');
+
+        Route::post('/predictions/{id}/retry', [PredictionController::class, 'retry'])
+            ->whereNumber('id')
+            ->middleware('throttle:10,1')
+            ->name('predictions.retry');
 
         // Defect Management
         Route::get('/defects', [DefectController::class, 'index'])
