@@ -24,9 +24,18 @@ fi
 # Internal service token: random per boot, shared only inside this container.
 AI_SERVICE_TOKEN=$(php -r 'echo bin2hex(random_bytes(32));')
 
-if [ -n "$SPACE_HOST" ]; then
+# Public URL from the hosting platform when available.
+if [ -n "$RENDER_EXTERNAL_URL" ]; then
+    APP_URL="$RENDER_EXTERNAL_URL"
+elif [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
+    APP_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
+elif [ -n "$SPACE_HOST" ]; then
     APP_URL="https://${SPACE_HOST}"
 fi
+
+# Listen port (platforms inject $PORT).
+PORT="${PORT:-7860}"
+sed "s/listen 7860;/listen ${PORT};/" /var/www/html/docker/allinone/nginx.conf > /tmp/nginx.conf
 
 export APP_KEY AI_SERVICE_TOKEN
 export APP_URL="${APP_URL:-http://localhost:7860}"

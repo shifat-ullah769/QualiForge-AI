@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # QualiForge-AI Laravel image. Build context: repository root.
 #   target "app"  -> PHP-FPM (also used for queue worker and scheduler)
 #   target "web"  -> Caddy reverse proxy with automatic HTTPS + static assets
