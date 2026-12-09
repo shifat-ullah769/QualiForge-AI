@@ -18,7 +18,9 @@ services:
         sync: false       # entered in the dashboard, never committed
       - key: ADMIN_PASSWORD
         sync: false       # min. 12 characters
-      - key: DATABASE_URL
-        sync: false       # mysql://USER:PASSWORD@HOST:4000/qualiforge (TiDB Cloud Starter, free) or any MySQL 8
+      # MySQL (e.g. free TiDB Cloud Starter). Either DATABASE_URL=mysql://USER:PASSWORD@HOST:4000/qualiforge
+      # or the separate DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD settings.
+      - key: DB_PASSWORD
+        sync: false
       - key: APP_KEY
         sync: false       # optional: `php artisan key:generate --show`; generated at boot if empty

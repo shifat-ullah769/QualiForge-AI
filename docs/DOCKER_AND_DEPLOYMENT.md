@@ -18,7 +18,7 @@ Free option used here: **TiDB Cloud Starter**, a MySQL-compatible, serverless da
 1. Sign up at https://tidbcloud.com and create a **Starter** instance in region **AWS Singapore (ap-southeast-1)**, the same region as Render.
 2. Click **Connect**, choose **Public** endpoint and **General**, then generate a password. Note the host, port (4000), user (`xxxx.root`) and password.
 3. Create the database: open the **SQL Editor** and run `CREATE DATABASE qualiforge;`.
-4. In Render, go to the service → **Environment** → `DATABASE_URL` = `mysql://USER:PASSWORD@HOST:4000/qualiforge` (URL-encode special characters in the password) → **Save, rebuild, and deploy**.
+4. In Render, go to the service → **Environment** and set either `DATABASE_URL` = `mysql://USER:PASSWORD@HOST:4000/qualiforge`, or the separate `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=qualiforge`, `DB_USERNAME` and `DB_PASSWORD` (no URL-encoding needed) → **Save, rebuild, and deploy**.
 
 The app connects with TLS (system CA bundle; `MYSQL_ATTR_SSL_CA=""` disables TLS for a private MySQL). It waits up to 60 s for the database to wake, migrates, restores uploaded files from the `stored_files` table, and recreates the admin only if missing. A watcher (`php artisan qualiforge:files watch`) copies new or changed uploads into MySQL every 5 seconds. Uploads made in the last few seconds before the instance sleeps may be lost.
 
