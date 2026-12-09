@@ -260,7 +260,7 @@
                     Select an active Quality Engineer or Production Supervisor and assign a production scope.
                 </p>
 
-                <form method="POST" action="{{ route('company-admin.assignments.store') }}">
+                <form method="POST" id="assignment-form" action="{{ route('company-admin.assignments.store') }}">
                     @csrf
 
                     <div class="qf-as-grid">
@@ -299,6 +299,7 @@
                                 <option value="">No specific line</option>
                                 @foreach($productionLines as $line)
                                     <option value="{{ $line->id }}"
+                                        data-factory="{{ $line->factory_id }}"
                                         @selected(old('production_line_id') == $line->id)>
                                         {{ $line->name }} — {{ $line->factory?->name }}
                                     </option>
@@ -312,6 +313,8 @@
                                 <option value="">No specific machine</option>
                                 @foreach($machines as $machine)
                                     <option value="{{ $machine->id }}"
+                                        data-line="{{ $machine->production_line_id }}"
+                                        data-factory="{{ $machine->productionLine?->factory_id }}"
                                         @selected(old('machine_id') == $machine->id)>
                                         {{ $machine->name }} — {{ $machine->productionLine?->name }}
                                     </option>
@@ -420,4 +423,5 @@
 
         </div>
     </div>
+    @include('partials.location-filter', ['form' => '#assignment-form'])
 </x-app-layout>

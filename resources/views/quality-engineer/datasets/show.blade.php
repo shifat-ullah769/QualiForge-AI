@@ -161,6 +161,25 @@
                 cursor: not-allowed;
             }
 
+            .qf-details-flash {
+                padding: 13px 16px;
+                margin-bottom: 20px;
+                border-radius: 9px;
+                font-size: 13px;
+            }
+
+            .qf-details-flash.success {
+                background: rgba(22, 163, 74, .12);
+                border: 1px solid rgba(22, 163, 74, .3);
+                color: #86efac;
+            }
+
+            .qf-details-flash.error {
+                background: rgba(220, 38, 38, .1);
+                border: 1px solid rgba(220, 38, 38, .3);
+                color: #fca5a5;
+            }
+
             @media (max-width: 640px) {
                 .qf-dataset-details-page {
                     padding: 20px 12px;
@@ -189,6 +208,14 @@
                     ← Back to Datasets
                 </a>
             </div>
+
+            @if (session('success'))
+                <div class="qf-details-flash success" role="status">{{ session('success') }}</div>
+            @endif
+
+            @if (session('error'))
+                <div class="qf-details-flash error" role="alert">{{ session('error') }}</div>
+            @endif
 
             <div class="qf-details-card">
                 <h2>Dataset Information</h2>

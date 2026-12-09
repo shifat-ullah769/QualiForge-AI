@@ -79,7 +79,8 @@
 
                 nav,
                 header,
-                .qf-pd-actions {
+                .qf-pd-actions,
+                .qf-pd-flash {
                     display: none !important;
                 }
 
@@ -323,6 +324,25 @@
                 font-size: 12px;
             }
 
+            .qf-pd-flash {
+                padding: 13px 16px;
+                margin-bottom: 20px;
+                border-radius: 9px;
+                font-size: 13px;
+            }
+
+            .qf-pd-flash.success {
+                background: rgba(22, 163, 74, .12);
+                border: 1px solid rgba(22, 163, 74, .3);
+                color: #86efac;
+            }
+
+            .qf-pd-flash.error {
+                background: rgba(220, 38, 38, .1);
+                border: 1px solid rgba(220, 38, 38, .3);
+                color: #fca5a5;
+            }
+
             @media (max-width: 850px) {
                 .qf-pd-grid {
                     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -391,6 +411,14 @@
 
                 </div>
             </div>
+
+            @if (session('success'))
+                <div class="qf-pd-flash success" role="status">{{ session('success') }}</div>
+            @endif
+
+            @if (session('error'))
+                <div class="qf-pd-flash error" role="alert">{{ session('error') }}</div>
+            @endif
 
             @if ($prediction->isAi())
             @include('predictions.partials.ai-result', ['prediction' => $prediction, 'canRetry' => true])
