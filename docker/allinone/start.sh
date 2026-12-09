@@ -55,6 +55,17 @@ if [ -n "$DATABASE_URL" ]; then
         *) echo "FATAL: DATABASE_URL must be a mysql:// URL (QualiForge-AI uses MySQL only)" >&2; exit 1 ;;
     esac
     export DB_URL="$DATABASE_URL"
+else
+    # Pasted secrets often carry an invisible trailing newline or spaces.
+    # Strip whitespace at both ends of each setting (never inside it).
+    for var in DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD; do
+        eval "val=\${$var:-}"
+        val=$(printf '%s' "$val" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr -d '\r')
+        export "$var=$val"
+    done
+fi
+if [ -n "$DATABASE_URL" ]; then
+    :
 elif [ -n "$DB_HOST" ] && [ -n "$DB_USERNAME" ] && [ -n "$DB_PASSWORD" ] && [ -n "$DB_DATABASE" ]; then
     export DB_PORT="${DB_PORT:-3306}"
 else
