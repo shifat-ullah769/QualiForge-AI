@@ -6,18 +6,23 @@ There are two supported deployment shapes:
 |---|---|---|
 | Use | Live demo / pilot on Render or Railway | Real customers on a VPS |
 | Containers | 1 (nginx, php-fpm, queue worker, AI service under supervisord) | web (Caddy, auto-HTTPS), app (php-fpm), worker, scheduler (opt-in), ai-service, MySQL 8.4 |
-| Database | `DATABASE_URL` (e.g. free Neon Postgres), else SQLite at `/data` | MySQL volume `db_data` |
+| Database | MySQL via `DATABASE_URL` (required; e.g. free TiDB Cloud Starter) | MySQL 8.4 container, volume `db_data` |
 | Persistence | With `DATABASE_URL`: accounts, data **and uploaded files** (mirrored into the DB by `qualiforge:files`) survive restarts. Without it: everything resets when the host restarts | Named volumes |
 
 ## 1. Live deployment on Render (all-in-one, free)
 
-### Free persistent database (Neon Postgres)
-Render's free instances lose their disk whenever they sleep (about 15 minutes idle), so the app keeps its data in a free external Postgres:
-1. Create a free account at https://neon.tech, then a project (Postgres 16+, region **AWS Asia Pacific (Singapore)**, the same as Render).
-2. On **Connect**, turn **Connection pooling off** and copy the connection string (`postgresql://…?sslmode=require…`).
-3. In Render, go to the service → **Environment** → add `DATABASE_URL` = that string → **Save, rebuild, and deploy**.
+### Free persistent MySQL database
+QualiForge-AI uses **MySQL only**. Render's free instances lose their disk whenever they sleep (about 15 minutes idle), so the database must live outside the container.
 
-At boot the app migrates Neon, restores uploaded files from the `stored_files` table, and recreates the admin only if missing. A watcher (`php artisan qualiforge:files watch`) copies new or changed uploads into the database every 5 seconds. Uploads made in the last few seconds before the instance sleeps may be lost. Neon free storage is 0.5 GB, and uploaded files count towards it (base64, about 1.33× their size).
+Free option used here: **TiDB Cloud Starter**, a MySQL-compatible, serverless database. It has a free monthly allowance (5 GiB row storage per instance, up to 5 instances) and scales to zero when idle. Aiven's free MySQL tier was retired (no new services from 6 Nov 2026; existing ones powered off on 21 Dec 2026).
+1. Sign up at https://tidbcloud.com and create a **Starter** instance in region **AWS Singapore (ap-southeast-1)**, the same region as Render.
+2. Click **Connect**, choose **Public** endpoint and **General**, then generate a password. Note the host, port (4000), user (`xxxx.root`) and password.
+3. Create the database: open the **SQL Editor** and run `CREATE DATABASE qualiforge;`.
+4. In Render, go to the service → **Environment** → `DATABASE_URL` = `mysql://USER:PASSWORD@HOST:4000/qualiforge` (URL-encode special characters in the password) → **Save, rebuild, and deploy**.
+
+The app connects with TLS (system CA bundle; `MYSQL_ATTR_SSL_CA=""` disables TLS for a private MySQL). It waits up to 60 s for the database to wake, migrates, restores uploaded files from the `stored_files` table, and recreates the admin only if missing. A watcher (`php artisan qualiforge:files watch`) copies new or changed uploads into MySQL every 5 seconds. Uploads made in the last few seconds before the instance sleeps may be lost.
+
+To move to another MySQL later (paid Aiven, a VPS, your own server): dump with `mysqldump`, import, and change `DATABASE_URL`. Nothing else changes.
 
 ### Deploying the service
 `render.yaml` is a Render Blueprint.

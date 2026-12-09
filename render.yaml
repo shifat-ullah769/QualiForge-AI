@@ -19,6 +19,6 @@ services:
       - key: ADMIN_PASSWORD
         sync: false       # min. 12 characters
       - key: DATABASE_URL
-        sync: false       # free Neon Postgres connection string (keeps data across restarts)
+        sync: false       # mysql://USER:PASSWORD@HOST:4000/qualiforge (TiDB Cloud Starter, free) or any MySQL 8
       - key: APP_KEY
         sync: false       # optional: `php artisan key:generate --show`; generated at boot if empty

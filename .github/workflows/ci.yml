@@ -8,12 +8,26 @@ on:
 jobs:
   laravel:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: qualiforge_test
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_URL: mysql://root:root@127.0.0.1:3306/qualiforge_test
+      DB_DATABASE: qualiforge_test
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_sqlite, zip, gd, intl, bcmath
+          extensions: pdo_mysql, zip, gd, intl, bcmath
           coverage: none
       - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist
@@ -24,7 +38,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci && npm run build
-      - run: php artisan test
+      - name: Tests (MySQL 8.4)
+        run: php artisan test
 
   ai-service:
     runs-on: ubuntu-latest

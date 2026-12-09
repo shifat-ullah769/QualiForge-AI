@@ -98,7 +98,7 @@ class SyncStoredFiles extends Command
         $removed = 0;
 
         // Nothing changed on disk since the last pass: no database round trip
-        // (keeps a serverless database such as Neon free to auto-suspend).
+        // (lets a serverless MySQL such as TiDB Cloud Starter scale to zero).
         if ($this->seen !== [] && $current === $this->seen) {
             return self::SUCCESS;
         }

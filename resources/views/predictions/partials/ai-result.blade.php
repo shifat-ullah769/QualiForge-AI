@@ -10,6 +10,7 @@
     $bands = $payload['risk_band_counts'] ?? [];
     $hist = $payload['probability_histogram'] ?? [];
     $importance = $payload['feature_importance'] ?? [];
+    arsort($importance); // MySQL JSON columns do not keep key order: rank by value here
     $topRecords = $payload['top_risk_records'] ?? [];
     $warnings = $payload['warnings'] ?? [];
     $definitions = $payload['definitions'] ?? [];

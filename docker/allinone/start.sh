@@ -6,7 +6,7 @@ cd /var/www/html
 DATA=/data
 mkdir -p "$DATA/app/private" "$DATA/app/public" "$DATA/logs"
 
-# Persist uploads (datasets, evidence, photos) under /data.
+# Uploads live under /data (and are mirrored into MySQL, see below).
 if [ ! -L storage/app ]; then
     rm -rf storage/app
     ln -s "$DATA/app" storage/app
@@ -42,23 +42,20 @@ export APP_URL="${APP_URL:-http://localhost:7860}"
 export APP_NAME="${APP_NAME:-QualiForge AI}"
 export APP_ENV=production APP_DEBUG=false
 export LOG_CHANNEL=stderr LOG_LEVEL="${LOG_LEVEL:-warning}"
-# Database: an external database via DATABASE_URL (e.g. free Neon Postgres,
-# survives restarts), otherwise SQLite on /data (wiped on hosts without a disk).
-if [ -n "$DATABASE_URL" ]; then
-    case "$DATABASE_URL" in
-        postgres://*|postgresql://*|pgsql://*) export DB_CONNECTION=pgsql ;;
-        mysql://*|mariadb://*) export DB_CONNECTION=mysql ;;
-        *) echo "FATAL: unsupported DATABASE_URL scheme" >&2; exit 1 ;;
-    esac
-    export DB_URL="$DATABASE_URL"
-    # Keep uploaded files in the database too, unless told otherwise.
-    export FILES_IN_DATABASE="${FILES_IN_DATABASE:-true}"
-    USING_SQLITE=false
-else
-    export DB_CONNECTION=sqlite DB_DATABASE="$DATA/qualiforge.sqlite"
-    export FILES_IN_DATABASE="${FILES_IN_DATABASE:-false}"
-    USING_SQLITE=true
-fi
+# Database: MySQL only, given as DATABASE_URL
+#   mysql://USER:PASSWORD@HOST:PORT/DATABASE
+# e.g. a free MySQL-compatible TiDB Cloud Starter instance, a managed MySQL
+# service, or your own MySQL 8 server. TLS is used by default with the
+# system CA bundle; set MYSQL_ATTR_SSL_CA="" to connect without TLS.
+case "$DATABASE_URL" in
+    mysql://*) ;;
+    "") echo "FATAL: DATABASE_URL is not set. Provide a MySQL URL: mysql://USER:PASSWORD@HOST:PORT/DATABASE" >&2; exit 1 ;;
+    *) echo "FATAL: DATABASE_URL must be a mysql:// URL (QualiForge-AI uses MySQL only)" >&2; exit 1 ;;
+esac
+export DB_CONNECTION=mysql DB_URL="$DATABASE_URL"
+export MYSQL_ATTR_SSL_CA="${MYSQL_ATTR_SSL_CA-/etc/ssl/certs/ca-certificates.crt}"
+# This host's disk is not persistent: keep uploaded files in MySQL too.
+export FILES_IN_DATABASE="${FILES_IN_DATABASE:-true}"
 export QUEUE_CONNECTION=database DB_QUEUE_RETRY_AFTER=700
 export SESSION_DRIVER=database SESSION_SECURE_COOKIE=true SESSION_ENCRYPT=true
 export CACHE_STORE=database FILESYSTEM_DISK=local
@@ -66,10 +63,17 @@ export PREDICTION_MODE=ai AI_SERVICE_URL=http://127.0.0.1:8000
 export MODEL_DIR=/var/www/html/ai-service/models/1.0.0
 export MAIL_MAILER="${MAIL_MAILER:-log}"
 
-if [ "$USING_SQLITE" = "true" ]; then
-    touch "$DB_DATABASE"
-    echo "WARNING: using SQLite on local disk; data is lost when this host restarts. Set DATABASE_URL to persist." >&2
-fi
+# Serverless MySQL may need a few seconds to wake up.
+i=0
+until php artisan db:show >/dev/null 2>&1; do
+    i=$((i + 1))
+    if [ "$i" -ge 30 ]; then
+        echo "FATAL: cannot connect to MySQL (check DATABASE_URL and TLS)" >&2
+        php artisan db:show 2>&1 | tail -3 >&2
+        exit 1
+    fi
+    sleep 2
+done
 php artisan migrate --force --no-interaction
 php artisan qualiforge:files restore --no-interaction
 php artisan qualiforge:create-admin --no-interaction || true
