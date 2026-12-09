@@ -279,6 +279,7 @@
     $aiBands = $payload['risk_band_counts'] ?? [];
     $aiBandTotal = max(1, array_sum($aiBands));
     $aiImportance = $payload['feature_importance'] ?? [];
+    arsort($aiImportance); // MySQL JSON columns do not keep key order: rank by value here
     $aiImpMax = count($aiImportance) ? max(array_values($aiImportance)) : 1;
     $aiTop = array_slice($payload['top_risk_records'] ?? [], 0, 10);
     $aiError = $prediction->error_details ?? [];

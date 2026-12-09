@@ -144,7 +144,7 @@ class AiPredictionTest extends TestCase
         $this->assertSame(1, $prediction->summary['skipped_records']);
         $this->assertSame(1, $prediction->summary['predicted_defect_records']);
         $this->assertEqualsWithDelta(33.33, $prediction->summary['predicted_defect_rate'], 0.01);
-        $this->assertSame(['low' => 2, 'elevated' => 0, 'high' => 1], $prediction->result_payload['risk_band_counts']);
+        $this->assertEqualsCanonicalizing(['low' => 2, 'elevated' => 0, 'high' => 1], $prediction->result_payload['risk_band_counts']); // key order is DB-specific (MySQL JSON)
         $this->assertSame('3', $prediction->result_payload['top_risk_records'][0]['record_ref']);
         $this->assertNotNull($prediction->request_id);
 
