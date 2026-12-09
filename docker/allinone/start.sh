@@ -42,17 +42,26 @@ export APP_URL="${APP_URL:-http://localhost:7860}"
 export APP_NAME="${APP_NAME:-QualiForge AI}"
 export APP_ENV=production APP_DEBUG=false
 export LOG_CHANNEL=stderr LOG_LEVEL="${LOG_LEVEL:-warning}"
-# Database: MySQL only, given as DATABASE_URL
-#   mysql://USER:PASSWORD@HOST:PORT/DATABASE
+# Database: MySQL only. Either one URL
+#   DATABASE_URL=mysql://USER:PASSWORD@HOST:PORT/DATABASE
+# or separate settings (lets the password live in its own secret)
+#   DB_HOST, DB_PORT (3306), DB_DATABASE, DB_USERNAME, DB_PASSWORD
 # e.g. a free MySQL-compatible TiDB Cloud Starter instance, a managed MySQL
 # service, or your own MySQL 8 server. TLS is used by default with the
 # system CA bundle; set MYSQL_ATTR_SSL_CA="" to connect without TLS.
-case "$DATABASE_URL" in
-    mysql://*) ;;
-    "") echo "FATAL: DATABASE_URL is not set. Provide a MySQL URL: mysql://USER:PASSWORD@HOST:PORT/DATABASE" >&2; exit 1 ;;
-    *) echo "FATAL: DATABASE_URL must be a mysql:// URL (QualiForge-AI uses MySQL only)" >&2; exit 1 ;;
-esac
-export DB_CONNECTION=mysql DB_URL="$DATABASE_URL"
+if [ -n "$DATABASE_URL" ]; then
+    case "$DATABASE_URL" in
+        mysql://*) ;;
+        *) echo "FATAL: DATABASE_URL must be a mysql:// URL (QualiForge-AI uses MySQL only)" >&2; exit 1 ;;
+    esac
+    export DB_URL="$DATABASE_URL"
+elif [ -n "$DB_HOST" ] && [ -n "$DB_USERNAME" ] && [ -n "$DB_PASSWORD" ] && [ -n "$DB_DATABASE" ]; then
+    export DB_PORT="${DB_PORT:-3306}"
+else
+    echo "FATAL: no MySQL database configured. Set DATABASE_URL, or DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD." >&2
+    exit 1
+fi
+export DB_CONNECTION=mysql
 export MYSQL_ATTR_SSL_CA="${MYSQL_ATTR_SSL_CA-/etc/ssl/certs/ca-certificates.crt}"
 # This host's disk is not persistent: keep uploaded files in MySQL too.
 export FILES_IN_DATABASE="${FILES_IN_DATABASE:-true}"
