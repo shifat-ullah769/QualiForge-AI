@@ -77,8 +77,8 @@ i=0
 until php artisan db:show >/dev/null 2>&1; do
     i=$((i + 1))
     if [ "$i" -ge 30 ]; then
-        echo "FATAL: cannot connect to MySQL (check DATABASE_URL and TLS)" >&2
-        php artisan db:show 2>&1 | tail -3 >&2
+        echo "FATAL: cannot connect to MySQL. Diagnostics (the password itself is never printed):" >&2
+        php /var/www/html/docker/allinone/db-diagnose.php >&2 || true
         exit 1
     fi
     sleep 2
