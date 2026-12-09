@@ -36,7 +36,8 @@ Retrain with `ai-service/training/train.py` under a new version, compare `report
 - Two startup bugs were found on the first live boot and fixed: the AI service rejected lower-case `LOG_LEVEL`, and the nginx `fastcgi_params` include path was relative.
 - Public smoke checks: `/up` returns 200, the welcome, login and subscription pages work over HTTPS with no mixed content, `/.env` returns 403, the model artifact isn't served (404), and protected routes redirect to login.
 - Auto-deploy: the service was created from the public repo URL, so GitHub pushes do **not** trigger deploys. Use Render → Manual Deploy → "Deploy latest commit", or connect the GitHub account to Render.
-- Free-plan behaviour: it sleeps after about 15 minutes idle (the first request takes about 1 minute) and data resets on every deploy or restart.
+- Free-plan behaviour: it sleeps after about 15 minutes idle (the first request takes about 1 minute). **Without `DATABASE_URL`, data resets on every restart.** Between Dec 4 and Dec 9 the database was rebuilt 7 times, wiping companies and users.
+- **Fix (Dec 9):** PostgreSQL support plus file mirroring. Set `DATABASE_URL` to a free Neon Postgres database so accounts, data and uploads survive restarts (§1 of `DOCKER_AND_DEPLOYMENT.md`). Verified locally on Postgres 16: 45 tests pass, every page loads for every role (255 combinations), and a full disk-wipe and restart keeps logins, results and dataset files.
 
 ## Still needed from the owner
 1. **Production hosting decision.** The Render free plan resets data and sleeps when idle. For real customers: a paid Render instance with a disk at `/data`, or a VPS with the compose stack and a domain.

@@ -18,5 +18,7 @@ services:
         sync: false       # entered in the dashboard, never committed
       - key: ADMIN_PASSWORD
         sync: false       # min. 12 characters
+      - key: DATABASE_URL
+        sync: false       # free Neon Postgres connection string (keeps data across restarts)
       - key: APP_KEY
         sync: false       # optional: `php artisan key:generate --show`; generated at boot if empty

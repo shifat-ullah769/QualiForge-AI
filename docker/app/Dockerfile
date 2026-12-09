@@ -8,11 +8,11 @@ ARG PHP_VERSION=8.4
 FROM php:${PHP_VERSION}-fpm-bookworm AS php-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev unzip git \
+        libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev libpq-dev unzip git \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql zip gd intl bcmath opcache pcntl \
-    && apt-get purge -y --auto-remove libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev \
-    && apt-get install -y --no-install-recommends libzip4 libpng16-16 libjpeg62-turbo libfreetype6 libicu72 \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql pdo_pgsql zip gd intl bcmath opcache pcntl \
+    && apt-get purge -y --auto-remove libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev libpq-dev \
+    && apt-get install -y --no-install-recommends libzip4 libpng16-16 libjpeg62-turbo libfreetype6 libicu72 libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
