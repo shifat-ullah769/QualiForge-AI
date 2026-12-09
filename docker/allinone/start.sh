@@ -42,7 +42,23 @@ export APP_URL="${APP_URL:-http://localhost:7860}"
 export APP_NAME="${APP_NAME:-QualiForge AI}"
 export APP_ENV=production APP_DEBUG=false
 export LOG_CHANNEL=stderr LOG_LEVEL="${LOG_LEVEL:-warning}"
-export DB_CONNECTION=sqlite DB_DATABASE="$DATA/qualiforge.sqlite"
+# Database: an external database via DATABASE_URL (e.g. free Neon Postgres,
+# survives restarts), otherwise SQLite on /data (wiped on hosts without a disk).
+if [ -n "$DATABASE_URL" ]; then
+    case "$DATABASE_URL" in
+        postgres://*|postgresql://*|pgsql://*) export DB_CONNECTION=pgsql ;;
+        mysql://*|mariadb://*) export DB_CONNECTION=mysql ;;
+        *) echo "FATAL: unsupported DATABASE_URL scheme" >&2; exit 1 ;;
+    esac
+    export DB_URL="$DATABASE_URL"
+    # Keep uploaded files in the database too, unless told otherwise.
+    export FILES_IN_DATABASE="${FILES_IN_DATABASE:-true}"
+    USING_SQLITE=false
+else
+    export DB_CONNECTION=sqlite DB_DATABASE="$DATA/qualiforge.sqlite"
+    export FILES_IN_DATABASE="${FILES_IN_DATABASE:-false}"
+    USING_SQLITE=true
+fi
 export QUEUE_CONNECTION=database DB_QUEUE_RETRY_AFTER=700
 export SESSION_DRIVER=database SESSION_SECURE_COOKIE=true SESSION_ENCRYPT=true
 export CACHE_STORE=database FILESYSTEM_DISK=local
@@ -50,8 +66,12 @@ export PREDICTION_MODE=ai AI_SERVICE_URL=http://127.0.0.1:8000
 export MODEL_DIR=/var/www/html/ai-service/models/1.0.0
 export MAIL_MAILER="${MAIL_MAILER:-log}"
 
-touch "$DB_DATABASE"
+if [ "$USING_SQLITE" = "true" ]; then
+    touch "$DB_DATABASE"
+    echo "WARNING: using SQLite on local disk; data is lost when this host restarts. Set DATABASE_URL to persist." >&2
+fi
 php artisan migrate --force --no-interaction
+php artisan qualiforge:files restore --no-interaction
 php artisan qualiforge:create-admin --no-interaction || true
 php artisan config:cache
 php artisan route:cache

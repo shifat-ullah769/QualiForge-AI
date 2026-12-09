@@ -6,10 +6,20 @@ There are two supported deployment shapes:
 |---|---|---|
 | Use | Live demo / pilot on Render or Railway | Real customers on a VPS |
 | Containers | 1 (nginx, php-fpm, queue worker, AI service under supervisord) | web (Caddy, auto-HTTPS), app (php-fpm), worker, scheduler (opt-in), ai-service, MySQL 8.4 |
-| Database | SQLite at `/data/qualiforge.sqlite` | MySQL volume `db_data` |
-| Persistence | `/data` only if the platform provides a disk (Render free: **none, data resets on redeploy/restart**) | Named volumes |
+| Database | `DATABASE_URL` (e.g. free Neon Postgres), else SQLite at `/data` | MySQL volume `db_data` |
+| Persistence | With `DATABASE_URL`: accounts, data **and uploaded files** (mirrored into the DB by `qualiforge:files`) survive restarts. Without it: everything resets when the host restarts | Named volumes |
 
-## 1. Live deployment on Render (all-in-one)
+## 1. Live deployment on Render (all-in-one, free)
+
+### Free persistent database (Neon Postgres)
+Render's free instances lose their disk whenever they sleep (about 15 minutes idle), so the app keeps its data in a free external Postgres:
+1. Create a free account at https://neon.tech, then a project (Postgres 16+, region **AWS Asia Pacific (Singapore)**, the same as Render).
+2. On **Connect**, turn **Connection pooling off** and copy the connection string (`postgresql://…?sslmode=require…`).
+3. In Render, go to the service → **Environment** → add `DATABASE_URL` = that string → **Save, rebuild, and deploy**.
+
+At boot the app migrates Neon, restores uploaded files from the `stored_files` table, and recreates the admin only if missing. A watcher (`php artisan qualiforge:files watch`) copies new or changed uploads into the database every 5 seconds. Uploads made in the last few seconds before the instance sleeps may be lost. Neon free storage is 0.5 GB, and uploaded files count towards it (base64, about 1.33× their size).
+
+### Deploying the service
 `render.yaml` is a Render Blueprint.
 1. Go to Dashboard → New → Blueprint → repo `Nafis878/quilforge-`. One-click link: `https://dashboard.render.com/blueprint/new?repo=https://github.com/Nafis878/quilforge-`
 2. Enter `ADMIN_EMAIL`, `ADMIN_PASSWORD` (≥ 12 characters) and `APP_KEY` (`base64:…`; generate with `php artisan key:generate --show`).
