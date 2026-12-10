@@ -255,12 +255,6 @@
                     padding: 18px;
                 }
             }
-        
-            .qf-mfg-rename { margin-top: 8px; }
-            .qf-mfg-rename summary { cursor: pointer; font-size: 12px; color: #67e8f9; }
-            .qf-mfg-rename form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
-            .qf-mfg-rename input { min-width: 160px; flex: 1; padding: 6px 8px; font-size: 12px; }
-            .qf-mfg-rename-error { flex-basis: 100%; color: #fca5a5; font-size: 12px; }
         </style>
 
         <div class="qf-mfg-container">
@@ -313,48 +307,46 @@
 
                 <form method="POST" action="{{ route('company-admin.factories.store') }}">
                     @csrf
-                    <input type="hidden" name="_form" value="factory">
-                    @php $fOld = fn ($key, $default = null) => old('_form') === 'factory' ? old($key, $default) : $default; @endphp
 
                     <div class="qf-mfg-form-grid">
                         <div class="qf-mfg-field">
                             <label>Factory Name *</label>
-                            <input type="text" name="name" autocomplete="off" value="{{ $fOld('name') }}" required>
+                            <input type="text" name="name" value="{{ old('name') }}" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Factory Code *</label>
-                            <input type="text" name="factory_code" value="{{ $fOld('factory_code') }}" required>
+                            <input type="text" name="factory_code" value="{{ old('factory_code') }}" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Contact Person</label>
-                            <input type="text" name="contact_person" value="{{ $fOld('contact_person') }}">
+                            <input type="text" name="contact_person" value="{{ old('contact_person') }}">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Contact Email</label>
-                            <input type="email" name="contact_email" value="{{ $fOld('contact_email') }}">
+                            <input type="email" name="contact_email" value="{{ old('contact_email') }}">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Contact Phone</label>
-                            <input type="text" name="contact_phone" value="{{ $fOld('contact_phone') }}">
+                            <input type="text" name="contact_phone" value="{{ old('contact_phone') }}">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>City</label>
-                            <input type="text" name="city" value="{{ $fOld('city') }}">
+                            <input type="text" name="city" value="{{ old('city') }}">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Country</label>
-                            <input type="text" name="country" value="{{ old('_form') === 'factory' ? old('country', 'Bangladesh') : 'Bangladesh' }}">
+                            <input type="text" name="country" value="{{ old('country', 'Bangladesh') }}">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Address</label>
-                            <input type="text" name="address" value="{{ $fOld('address') }}">
+                            <input type="text" name="address" value="{{ old('address') }}">
                         </div>
                     </div>
 
@@ -405,8 +397,6 @@
 
                 <form method="POST" action="{{ route('company-admin.production-lines.store') }}">
                     @csrf
-                    <input type="hidden" name="_form" value="line">
-                    @php $lOld = fn ($key) => old('_form') === 'line' ? old($key) : null; @endphp
 
                     <div class="qf-mfg-form-grid">
                         <div class="qf-mfg-field">
@@ -414,29 +404,29 @@
                             <select name="factory_id" required>
                                 <option value="">Select Factory</option>
                                 @foreach($factories as $factory)
-                                <option value="{{ $factory->id }}" @selected($lOld('factory_id') == $factory->id)>{{ $factory->name }}</option>
+                                <option value="{{ $factory->id }}">{{ $factory->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Production Line Name *</label>
-                            <input type="text" name="name" autocomplete="off" value="{{ $lOld('name') }}" required>
+                            <input type="text" name="name" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Line Code *</label>
-                            <input type="text" name="code" value="{{ $lOld('code') }}" required>
+                            <input type="text" name="code" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Location</label>
-                            <input type="text" name="location" value="{{ $lOld('location') }}">
+                            <input type="text" name="location">
                         </div>
 
                         <div class="qf-mfg-field full">
                             <label>Description</label>
-                            <textarea name="description">{{ $lOld('description') }}</textarea>
+                            <textarea name="description"></textarea>
                         </div>
                     </div>
 
@@ -487,8 +477,6 @@
 
                 <form method="POST" action="{{ route('company-admin.machines.store') }}">
                     @csrf
-                    <input type="hidden" name="_form" value="machine">
-                    @php $mOld = fn ($key) => old('_form') === 'machine' ? old($key) : null; @endphp
 
                     <div class="qf-mfg-form-grid">
                         <div class="qf-mfg-field">
@@ -496,7 +484,7 @@
                             <select name="production_line_id" required>
                                 <option value="">Select Production Line</option>
                                 @foreach($productionLines as $line)
-                                <option value="{{ $line->id }}" @selected($mOld('production_line_id') == $line->id)>
+                                <option value="{{ $line->id }}">
                                     {{ $line->name }} ({{ $line->factory?->name ?? 'Factory' }})
                                 </option>
                                 @endforeach
@@ -505,42 +493,42 @@
 
                         <div class="qf-mfg-field">
                             <label>Machine Name *</label>
-                            <input type="text" name="name" autocomplete="off" placeholder="e.g. Sewing Machine 01" value="{{ $mOld('name') }}" required>
+                            <input type="text" name="name" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Machine Code *</label>
-                            <input type="text" name="machine_code" value="{{ $mOld('machine_code') }}" required>
+                            <input type="text" name="machine_code" required>
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Machine Type</label>
-                            <input type="text" name="machine_type" value="{{ $mOld('machine_type') }}">
+                            <input type="text" name="machine_type">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Manufacturer</label>
-                            <input type="text" name="manufacturer" value="{{ $mOld('manufacturer') }}">
+                            <input type="text" name="manufacturer">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Model Number</label>
-                            <input type="text" name="model_number" value="{{ $mOld('model_number') }}">
+                            <input type="text" name="model_number">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Serial Number</label>
-                            <input type="text" name="serial_number" value="{{ $mOld('serial_number') }}">
+                            <input type="text" name="serial_number">
                         </div>
 
                         <div class="qf-mfg-field">
                             <label>Installation Date</label>
-                            <input type="date" name="installation_date" value="{{ $mOld('installation_date') }}">
+                            <input type="date" name="installation_date">
                         </div>
 
                         <div class="qf-mfg-field full">
                             <label>Description</label>
-                            <textarea name="description">{{ $mOld('description') }}</textarea>
+                            <textarea name="description"></textarea>
                         </div>
                     </div>
 
@@ -597,22 +585,6 @@
                                             {{ $machine->status === 'active' ? 'Deactivate' : 'Activate' }}
                                         </button>
                                     </form>
-
-                                    @php $renameErrors = $errors->getBag('rename_' . $machine->id); @endphp
-                                    <details class="qf-mfg-rename" @if($renameErrors->any()) open @endif>
-                                        <summary>Rename</summary>
-                                        <form method="POST" action="{{ route('company-admin.machines.rename', $machine->id) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="text" name="name" autocomplete="off" required
-                                                value="{{ $renameErrors->any() ? old('name') : $machine->name }}"
-                                                aria-label="New name for machine {{ $machine->machine_code }}">
-                                            <button type="submit" class="qf-mfg-action activate">Save</button>
-                                            @if($renameErrors->any())
-                                                <small class="qf-mfg-rename-error">{{ $renameErrors->first('name') }}</small>
-                                            @endif
-                                        </form>
-                                    </details>
                                 </td>
                             </tr>
                             @endforeach

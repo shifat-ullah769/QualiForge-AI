@@ -171,8 +171,7 @@
     $qualityScore = max(0, min(100, $qualityScore));
     $defectRate = max(0, min(100, $defectRate));
 
-    $isDemo = $prediction->isDemo();
-    $isAi = $prediction->isAi();
+    $isDemo = (bool) ($payload['demo_mode'] ?? false);
 @endphp
 
 <div class="header">
@@ -273,77 +272,6 @@
     </table>
 </div>
 
-@if($isAi)
-@php
-    $aiModel = $payload['model'] ?? [];
-    $aiBands = $payload['risk_band_counts'] ?? [];
-    $aiBandTotal = max(1, array_sum($aiBands));
-    $aiImportance = $payload['feature_importance'] ?? [];
-    arsort($aiImportance); // MySQL JSON columns do not keep key order: rank by value here
-    $aiImpMax = count($aiImportance) ? max(array_values($aiImportance)) : 1;
-    $aiTop = array_slice($payload['top_risk_records'] ?? [], 0, 10);
-    $aiError = $prediction->error_details ?? [];
-@endphp
-
-<div class="section">
-    <div class="section-title">3. AI Model Output</div>
-    @if($prediction->status !== 'completed')
-        <p><strong>Status: {{ ucfirst($prediction->status) }}.</strong>
-            {{ $prediction->status === 'failed' ? ($aiError['message'] ?? 'The prediction did not complete.') . ' No results were generated.' : 'Results are not available yet.' }}</p>
-    @else
-    <table>
-        <tr><td class="label">Source</td><td>AI model ({{ $aiModel['algorithm'] ?? 'n/a' }})</td>
-            <td class="label">Model</td><td>{{ $prediction->model_name }} v{{ $prediction->model_version }}</td></tr>
-        <tr><td class="label">Records analysed</td><td>{{ $summary['total_records'] ?? 0 }} ({{ $summary['skipped_records'] ?? 0 }} skipped)</td>
-            <td class="label">Decision threshold</td><td>{{ isset($aiModel['threshold']) ? number_format($aiModel['threshold'], 3) : 'n/a' }}</td></tr>
-        <tr><td class="label">Mean failure probability</td><td>{{ number_format(100 * (float) ($summary['mean_failure_probability'] ?? 0), 2) }}%</td>
-            <td class="label">Dataset risk level</td><td>{{ ucfirst($summary['risk_level'] ?? 'n/a') }}</td></tr>
-    </table>
-
-    <p><strong>Records by risk band</strong></p>
-    <table>
-        @foreach(['high' => 'High', 'elevated' => 'Elevated', 'low' => 'Low'] as $band => $bandLabel)
-            @php $c = (int) ($aiBands[$band] ?? 0); $w = round(100 * $c / $aiBandTotal, 1); @endphp
-            <tr><td class="label" width="22%">{{ $bandLabel }}</td>
-                <td><table class="bar-bg"><tr><td class="defect-fill" width="{{ max(0.5, $w) }}%"></td><td width="{{ 100 - max(0.5, $w) }}%"></td></tr></table></td>
-                <td width="18%">{{ $c }} ({{ $w }}%)</td></tr>
-        @endforeach
-    </table>
-    @endif
-</div>
-
-@if($prediction->status === 'completed')
-<div class="section">
-    <div class="section-title">4. Main Drivers (mean |SHAP|, this dataset)</div>
-    <table>
-        @foreach($aiImportance as $feature => $value)
-            @php $w = $aiImpMax > 0 ? round(100 * $value / $aiImpMax, 1) : 0; @endphp
-            <tr><td class="label" width="28%">{{ $feature }}</td>
-                <td><table class="bar-bg"><tr><td class="bar-fill" width="{{ max(0.5, $w) }}%"></td><td width="{{ 100 - max(0.5, $w) }}%"></td></tr></table></td>
-                <td width="14%">{{ number_format($value, 3) }}</td></tr>
-        @endforeach
-    </table>
-    <p class="muted">Contributions describe model behaviour (association), not proven causes.</p>
-</div>
-
-<div class="section">
-    <div class="section-title">5. Highest-Risk Records</div>
-    <table>
-        <tr><td class="label">Record</td><td class="label">Failure probability</td><td class="label">Prediction</td><td class="label">Risk band</td></tr>
-        @foreach($aiTop as $rec)
-            <tr><td>{{ $rec['record_ref'] }}</td><td>{{ number_format(100 * $rec['failure_probability'], 2) }}%</td>
-                <td>{{ $rec['predicted_label'] === 'failure' ? 'Failure' : 'No failure' }}</td><td>{{ ucfirst($rec['risk_band']) }}</td></tr>
-        @endforeach
-    </table>
-    @foreach($payload['warnings'] ?? [] as $w)
-        <p class="muted">Warning: {{ $w }}</p>
-    @endforeach
-    @foreach($aiModel['limitations'] ?? [] as $l)
-        <p class="muted">Limitation: {{ $l }}</p>
-    @endforeach
-</div>
-@endif
-@else
 <!-- 3. Quality Assessment -->
 
 <div class="section">
@@ -437,8 +365,6 @@
         </p>
     @endforelse
 </div>
-
-@endif
 
 <!-- 6. Report Notes -->
 

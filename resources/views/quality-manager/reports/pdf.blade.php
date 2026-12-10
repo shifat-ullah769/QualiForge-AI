@@ -469,7 +469,7 @@
                         </td>
                         <td>{{ ucfirst($prediction['risk_level'] ?? 'N/A') }}</td>
                         <td>
-                            {{ $prediction['demo_mode'] ? 'Demo' : 'AI Model' }}
+                            {{ $prediction['demo_mode'] ? 'Demo' : 'Not identified' }}
                         </td>
                     </tr>
                 @empty

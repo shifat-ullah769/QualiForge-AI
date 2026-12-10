@@ -1,7 +1,0 @@
-# Training, evaluation and tests (not installed in the runtime image).
--r requirements.txt
-matplotlib==3.11.2
-pyarrow
-huggingface_hub==2.5.0
-httpx==0.29.0
-pytest

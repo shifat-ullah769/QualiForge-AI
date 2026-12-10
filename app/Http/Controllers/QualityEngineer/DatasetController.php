@@ -50,7 +50,6 @@ class DatasetController extends Controller
 
         $machines = Machine::where('company_id', $companyId)
             ->where('status', 'active')
-            ->with('productionLine')
             ->orderBy('name')
             ->get();
 
