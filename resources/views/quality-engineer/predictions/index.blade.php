@@ -256,6 +256,7 @@
 
                                 <td>
                                     {{ $prediction->model_version ?? '—' }}
+                                    <br><small style="color: {{ $prediction->isAi() ? '#86efac' : '#fcd34d' }}; font-weight:600;">{{ $prediction->sourceLabel() }}</small>
                                 </td>
 
                                 <td>

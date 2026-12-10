@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  laravel:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: qualiforge_test
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_URL: mysql://root:root@127.0.0.1:3306/qualiforge_test
+      DB_DATABASE: qualiforge_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, zip, gd, intl, bcmath
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit
+      - run: cp .env.example .env && php artisan key:generate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Tests (MySQL 8.4)
+        run: php artisan test
+
+  ai-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - name: Shipped model artifact loads and matches its checksum
+        run: python -c "from qualiforge_ml.bundle import ModelBundle; b = ModelBundle.load('models/1.0.0'); print(b.metadata['model_name'], b.metadata['model_version'])"
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [laravel, ai-service]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target app -f docker/app/Dockerfile -t qualiforge/app:ci .
+      - run: docker build --target web -f docker/app/Dockerfile -t qualiforge/web:ci .
+      - run: docker build -t qualiforge/ai-service:ci ai-service
+      - name: AI service container smoke test
+        run: |
+          docker run -d --name ai -e AI_SERVICE_TOKEN=ci-token -p 8000:8000 qualiforge/ai-service:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 2; done
+          curl -fsS -H 'X-Service-Token: ci-token' localhost:8000/api/v1/model-info > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/v1/model-info)" = "401"
