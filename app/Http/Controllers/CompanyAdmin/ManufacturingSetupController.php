@@ -132,7 +132,7 @@ class ManufacturingSetupController extends Controller
                 Rule::exists('production_lines', 'id')
                     ->where('company_id', $companyId),
             ],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', $this->machineNameRule($companyId)],
             'machine_code' => [
                 'required',
                 'string',
@@ -156,6 +156,53 @@ class ManufacturingSetupController extends Controller
 
         return back()->with('success', 'Machine created successfully.');
     }
+    /**
+     * A machine's name must be its own, not the name of a production line or
+     * factory (browsers autofill every "name" box with the last value typed,
+     * which is how a machine called "Main Assembly Line" can appear).
+     */
+    private function machineNameRule(int $companyId): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($companyId) {
+            $name = mb_strtolower(trim((string) $value));
+
+            $clashesWithLine = ProductionLine::where('company_id', $companyId)
+                ->whereRaw('LOWER(TRIM(name)) = ?', [$name])
+                ->exists();
+
+            $clashesWithFactory = Factory::where('company_id', $companyId)
+                ->whereRaw('LOWER(TRIM(name)) = ?', [$name])
+                ->exists();
+
+            if ($clashesWithLine || $clashesWithFactory) {
+                $fail('The machine name "' . trim((string) $value) . '" is already the name of a '
+                    . ($clashesWithLine ? 'production line' : 'factory')
+                    . '. Enter the machine\'s own name, for example "Sewing Machine 01".');
+            }
+        };
+    }
+
+    public function renameMachine(Request $request, int $id)
+    {
+        $companyId = $request->user()->company_id;
+
+        abort_unless($companyId, 403);
+
+        $machine = Machine::where('company_id', $companyId)
+            ->whereKey($id)
+            ->firstOrFail();
+
+        $validated = $request->validateWithBag('rename_' . $machine->id, [
+            'name' => ['required', 'string', 'max:255', $this->machineNameRule($companyId)],
+        ]);
+
+        $machine->update(['name' => trim($validated['name'])]);
+
+        return redirect()
+            ->route('company-admin.manufacturing.index')
+            ->with('success', 'Machine renamed to "' . $machine->name . '".');
+    }
+
     public function toggleMachineStatus(Request $request, int $id)
     {
         $companyId = $request->user()->company_id;

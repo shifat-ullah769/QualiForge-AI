@@ -429,6 +429,10 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::patch('/machines/{id}/toggle-status', [ManufacturingSetupController::class, 'toggleMachineStatus'])
                 ->whereNumber('id')
                 ->name('machines.toggle-status');
+
+            Route::patch('/machines/{id}/rename', [ManufacturingSetupController::class, 'renameMachine'])
+                ->whereNumber('id')
+                ->name('machines.rename');
         });
 
     /*

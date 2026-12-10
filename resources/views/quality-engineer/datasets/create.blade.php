@@ -360,7 +360,7 @@
                                         data-line="{{ $machine->production_line_id }}"
                                         data-factory="{{ $machine->productionLine?->factory_id }}"
                                         @selected(old('machine_id') == $machine->id)>
-                                        {{ $machine->name }}
+                                        {{ $machine->name }} ({{ $machine->machine_code }})
                                     </option>
                                 @endforeach
 
