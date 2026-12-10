@@ -255,6 +255,12 @@
                     padding: 18px;
                 }
             }
+        
+            .qf-mfg-rename { margin-top: 8px; }
+            .qf-mfg-rename summary { cursor: pointer; font-size: 12px; color: #67e8f9; }
+            .qf-mfg-rename form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+            .qf-mfg-rename input { min-width: 160px; flex: 1; padding: 6px 8px; font-size: 12px; }
+            .qf-mfg-rename-error { flex-basis: 100%; color: #fca5a5; font-size: 12px; }
         </style>
 
         <div class="qf-mfg-container">
@@ -313,7 +319,7 @@
                     <div class="qf-mfg-form-grid">
                         <div class="qf-mfg-field">
                             <label>Factory Name *</label>
-                            <input type="text" name="name" value="{{ $fOld('name') }}" required>
+                            <input type="text" name="name" autocomplete="off" value="{{ $fOld('name') }}" required>
                         </div>
 
                         <div class="qf-mfg-field">
@@ -415,7 +421,7 @@
 
                         <div class="qf-mfg-field">
                             <label>Production Line Name *</label>
-                            <input type="text" name="name" value="{{ $lOld('name') }}" required>
+                            <input type="text" name="name" autocomplete="off" value="{{ $lOld('name') }}" required>
                         </div>
 
                         <div class="qf-mfg-field">
@@ -499,7 +505,7 @@
 
                         <div class="qf-mfg-field">
                             <label>Machine Name *</label>
-                            <input type="text" name="name" value="{{ $mOld('name') }}" required>
+                            <input type="text" name="name" autocomplete="off" placeholder="e.g. Sewing Machine 01" value="{{ $mOld('name') }}" required>
                         </div>
 
                         <div class="qf-mfg-field">
@@ -591,6 +597,22 @@
                                             {{ $machine->status === 'active' ? 'Deactivate' : 'Activate' }}
                                         </button>
                                     </form>
+
+                                    @php $renameErrors = $errors->getBag('rename_' . $machine->id); @endphp
+                                    <details class="qf-mfg-rename" @if($renameErrors->any()) open @endif>
+                                        <summary>Rename</summary>
+                                        <form method="POST" action="{{ route('company-admin.machines.rename', $machine->id) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="text" name="name" autocomplete="off" required
+                                                value="{{ $renameErrors->any() ? old('name') : $machine->name }}"
+                                                aria-label="New name for machine {{ $machine->machine_code }}">
+                                            <button type="submit" class="qf-mfg-action activate">Save</button>
+                                            @if($renameErrors->any())
+                                                <small class="qf-mfg-rename-error">{{ $renameErrors->first('name') }}</small>
+                                            @endif
+                                        </form>
+                                    </details>
                                 </td>
                             </tr>
                             @endforeach
