@@ -428,11 +428,11 @@
             </div>
 
             <div class="qm-demo-notice">
-                <strong>Prediction Source Disclosure:</strong>
-                Records labelled "AI Model" were produced by the trained
-                QualiForge-AI model. Records labelled "Demo (illustrative)"
-                come from the demonstration engine and must not be
-                interpreted as machine-learning results.
+                <strong>Demo Environment Disclosure:</strong>
+                Prediction records and outputs currently belong to the
+                QualiForge-AI demonstration engine. They should not be
+                interpreted as results from a production-trained machine
+                learning model.
             </div>
 
             <div class="qm-history-panel">
@@ -485,7 +485,6 @@
 
                                 <td>
                                     {{ $prediction->model_version ?? '—' }}
-                                    <br><small style="color: {{ $prediction->isAi() ? '#86efac' : '#fcd34d' }}; font-weight:600;">{{ $prediction->sourceLabel() }}</small>
                                 </td>
 
                                 <td>

@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\ProfileController;
@@ -28,9 +29,6 @@ use App\Http\Controllers\SubscriptionRequestController;
 use App\Http\Controllers\Admin\SubscriptionRequestManagementController;
 
 
-
-
-
 Route::get('/', function () {
     return view('welcome');
 });
@@ -56,109 +54,106 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
 
 
     /*
-|--------------------------------------------------------------------------
-| Quality Engineer 
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Quality Engineer
+    |--------------------------------------------------------------------------
+    */
 
-    Route::middleware('role:quality_engineer')->prefix('qe')->name('qe.')->group(function () {
+    Route::middleware('role:quality_engineer')
+        ->prefix('qe')
+        ->name('qe.')
+        ->group(function () {
 
-        Route::get('/datasets', [DatasetController::class, 'index'])
-            ->name('datasets.index');
+            // Dataset Management
+            Route::get('/datasets', [DatasetController::class, 'index'])
+                ->name('datasets.index');
 
-        Route::get('/datasets/create', [DatasetController::class, 'create'])
-            ->name('datasets.create');
+            Route::get('/datasets/create', [DatasetController::class, 'create'])
+                ->name('datasets.create');
 
-        Route::post('/datasets', [DatasetController::class, 'store'])
-            ->name('datasets.store');
+            Route::post('/datasets', [DatasetController::class, 'store'])
+                ->name('datasets.store');
 
-        Route::get('/datasets/{id}', [DatasetController::class, 'show'])
-            ->whereNumber('id')
-            ->name('datasets.show');
+            Route::get('/datasets/{id}', [DatasetController::class, 'show'])
+                ->whereNumber('id')
+                ->name('datasets.show');
 
-        Route::post('/datasets/{id}/validate', [DatasetController::class, 'validate'])
-            ->whereNumber('id')
-            ->name('datasets.validate');
+            Route::post('/datasets/{id}/validate', [DatasetController::class, 'validate'])
+                ->whereNumber('id')
+                ->name('datasets.validate');
 
-        // Prediction Management
-        Route::get('/predictions', [PredictionController::class, 'index'])
-            ->name('predictions.index');
+            // Prediction Management
+            Route::get('/predictions', [PredictionController::class, 'index'])
+                ->name('predictions.index');
 
-        Route::post('/datasets/{datasetId}/predict', [PredictionController::class, 'store'])
-            ->whereNumber('datasetId')
-            ->middleware('throttle:10,1')
-            ->name('predictions.store');
+            Route::post('/datasets/{datasetId}/predict', [PredictionController::class, 'store'])
+                ->whereNumber('datasetId')
+                ->name('predictions.store');
 
-        Route::get('/predictions/{id}', [PredictionController::class, 'show'])
-            ->whereNumber('id')
-            ->name('predictions.show');
+            Route::get('/predictions/{id}', [PredictionController::class, 'show'])
+                ->whereNumber('id')
+                ->name('predictions.show');
 
-        Route::get('/predictions/{id}/pdf', [PredictionController::class, 'download'])
-            ->whereNumber('id')
-            ->name('predictions.pdf');
+            Route::get('/predictions/{id}/pdf', [PredictionController::class, 'download'])
+                ->whereNumber('id')
+                ->name('predictions.pdf');
 
-        Route::post('/predictions/{id}/retry', [PredictionController::class, 'retry'])
-            ->whereNumber('id')
-            ->middleware('throttle:10,1')
-            ->name('predictions.retry');
+            // Defect Management
+            Route::get('/defects', [DefectController::class, 'index'])
+                ->name('defects.index');
 
-        // Defect Management
-        Route::get('/defects', [DefectController::class, 'index'])
-            ->name('defects.index');
+            Route::get('/defects/create', [DefectController::class, 'create'])
+                ->name('defects.create');
 
-        Route::get('/defects/create', [DefectController::class, 'create'])
-            ->name('defects.create');
+            Route::post('/defects', [DefectController::class, 'store'])
+                ->name('defects.store');
 
-        Route::post('/defects', [DefectController::class, 'store'])
-            ->name('defects.store');
+            Route::get('/defects/{id}', [DefectController::class, 'show'])
+                ->whereNumber('id')
+                ->name('defects.show');
 
-        Route::get('/defects/{id}', [DefectController::class, 'show'])
-            ->whereNumber('id')
-            ->name('defects.show');
+            Route::put('/defects/{id}', [DefectController::class, 'update'])
+                ->whereNumber('id')
+                ->name('defects.update');
 
-        Route::put('/defects/{id}', [DefectController::class, 'update'])
-            ->whereNumber('id')
-            ->name('defects.update');
+            // Quality Alerts
+            Route::get('/alerts', [AlertController::class, 'index'])
+                ->name('alerts.index');
 
+            // Root Cause Analysis
+            Route::get('/root-cause-analysis', [RootCauseAnalysisController::class, 'index'])
+                ->name('root-cause-analysis.index');
 
-        // Quality Alerts
-        Route::get('/alerts', [AlertController::class, 'index'])
-            ->name('alerts.index');
+            // Quality Reports
+            Route::get('/reports', [QualityReportController::class, 'index'])
+                ->name('reports.index');
 
-        // Root Cause Analysis
-        Route::get('/root-cause-analysis', [RootCauseAnalysisController::class, 'index'])
-            ->name('root-cause-analysis.index');
+            Route::get('/reports/pdf', [QualityReportController::class, 'download'])
+                ->name('reports.pdf');
 
-        // Quality Reports
-        Route::get('/reports', [QualityReportController::class, 'index'])
-            ->name('reports.index');
+            // Inspection Management
+            Route::get('/inspections', [InspectionController::class, 'index'])
+                ->name('inspections.index');
 
-        Route::get('/reports/pdf', [QualityReportController::class, 'download'])
-            ->name('reports.pdf');
+            Route::get('/inspections/create', [InspectionController::class, 'create'])
+                ->name('inspections.create');
 
+            Route::post('/inspections', [InspectionController::class, 'store'])
+                ->name('inspections.store');
 
-        // Inspection Management
-        Route::get('/inspections', [InspectionController::class, 'index'])
-            ->name('inspections.index');
+            Route::get('/inspections/{id}', [InspectionController::class, 'show'])
+                ->whereNumber('id')
+                ->name('inspections.show');
 
-        Route::get('/inspections/create', [InspectionController::class, 'create'])
-            ->name('inspections.create');
+            Route::put('/inspections/{id}', [InspectionController::class, 'update'])
+                ->whereNumber('id')
+                ->name('inspections.update');
+        });
 
-        Route::post('/inspections', [InspectionController::class, 'store'])
-            ->name('inspections.store');
-
-        Route::get('/inspections/{id}', [InspectionController::class, 'show'])
-            ->whereNumber('id')
-            ->name('inspections.show');
-
-        Route::put('/inspections/{id}', [InspectionController::class, 'update'])
-            ->whereNumber('id')
-            ->name('inspections.update');
-    });
 
     /*
     |--------------------------------------------------------------------------
-    | Quality Manager 
+    | Quality Manager
     |--------------------------------------------------------------------------
     */
 
@@ -175,7 +170,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
                 ->whereNumber('id')
                 ->name('datasets.show');
 
-            // Prediction Monitoring - Read Only
+            // Prediction Monitoring
             Route::get('/predictions', [PredictionMonitoringController::class, 'index'])
                 ->name('predictions.index');
 
@@ -183,7 +178,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
                 ->whereNumber('id')
                 ->name('predictions.show');
 
-            // Defect Oversight - Read Only
+            // Defect Oversight
             Route::get('/defects', [DefectOversightController::class, 'index'])
                 ->name('defects.index');
 
@@ -191,19 +186,17 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
                 ->whereNumber('id')
                 ->name('defects.show');
 
-
-            // Inspection Monitoring - Read Only
+            // Inspection Monitoring
             Route::get('/inspections', [InspectionMonitoringController::class, 'index'])
                 ->name('inspections.index');
 
             Route::get('/inspections/{id}', [InspectionMonitoringController::class, 'show'])
-                ->whereNumber('id')
                 ->name('inspections.show');
 
             Route::get('/analytics', [QualityAnalyticsController::class, 'index'])
                 ->name('analytics.index');
 
-
+            // Quality Reports
             Route::get('/reports', [QualityManagerReportController::class, 'index'])
                 ->name('reports.index');
 
@@ -212,20 +205,18 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
         });
 
 
-
-
     /*
-|--------------------------------------------------------------------------
-| Production Supervisor - Production Monitoring
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Production Supervisor
+    |--------------------------------------------------------------------------
+    */
 
     Route::middleware('role:production_supervisor')
         ->prefix('production-supervisor')
         ->name('production-supervisor.')
         ->group(function () {
 
-            // Production & Machine Monitoring
+            // Production Monitoring
             Route::get('/monitoring', [ProductionMonitoringController::class, 'index'])
                 ->name('monitoring.index');
 
@@ -244,7 +235,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
                 [CorrectiveActionController::class, 'updateExecution']
             )->name('corrective-actions.execution.update');
 
-
+            // Corrective Action Evidence
             Route::post(
                 '/corrective-actions/{correctiveAction}/evidence',
                 [CorrectiveActionEvidenceController::class, 'store']
@@ -260,7 +251,6 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
                 [CorrectiveActionEvidenceController::class, 'destroy']
             )->name('corrective-actions.evidence.destroy');
 
-
             // Operational Issues
             Route::get('/operational-issues', [OperationalIssueController::class, 'index'])
                 ->name('operational-issues.index');
@@ -274,8 +264,6 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::patch('/operational-issues/{operationalIssue}/status', [OperationalIssueController::class, 'updateStatus'])
                 ->name('operational-issues.status.update');
         });
-
-
 
 
     /*
@@ -311,7 +299,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Company Management - System Admin + Company Admin
+    | Company Management
     |--------------------------------------------------------------------------
     */
 
@@ -320,13 +308,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
         Route::get('/companies', [CompanyManagementController::class, 'index'])
             ->name('companies.index');
 
-        /*
-        |--------------------------------------------------------------------------
-        | IMPORTANT:
-        | /companies/create must come BEFORE /companies/{company}
-        |--------------------------------------------------------------------------
-        */
-
+        // Create and Store: System Administrator only
         Route::get('/companies/create', [CompanyManagementController::class, 'create'])
             ->middleware('role:system_administrator')
             ->name('companies.create');
@@ -350,13 +332,11 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
     });
 
 
-
-
     /*
-|--------------------------------------------------------------------------
-| System Administrator - Subscription Requests
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | System Administrator - Subscription Requests
+    |--------------------------------------------------------------------------
+    */
 
     Route::middleware('role:system_administrator')
         ->prefix('admin/subscription-requests')
@@ -369,7 +349,6 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::get('/{id}', [SubscriptionRequestManagementController::class, 'show'])
                 ->whereNumber('id')
                 ->name('show');
-
 
             Route::patch('/{id}/status', [
                 SubscriptionRequestManagementController::class,
@@ -389,15 +368,15 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::delete('/{id}/notes/{noteId}', [
                 SubscriptionRequestManagementController::class,
                 'destroyNote'
-            ])->whereNumber('id')->whereNumber('noteId')->name('notes.destroy');
+            ])->whereNumber('id')->name('notes.destroy');
         });
 
 
     /*
-|--------------------------------------------------------------------------
-| Company Administrator - Manufacturing Setup
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Company Administrator
+    |--------------------------------------------------------------------------
+    */
 
     Route::middleware('role:company_administrator')
         ->prefix('company-admin')
@@ -416,6 +395,7 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::post('/machines', [ManufacturingSetupController::class, 'storeMachine'])
                 ->name('machines.store');
 
+            // User Assignments
             Route::get('/assignments', [UserAssignmentController::class, 'index'])
                 ->name('assignments.index');
 
@@ -429,11 +409,8 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
             Route::patch('/machines/{id}/toggle-status', [ManufacturingSetupController::class, 'toggleMachineStatus'])
                 ->whereNumber('id')
                 ->name('machines.toggle-status');
-
-            Route::patch('/machines/{id}/rename', [ManufacturingSetupController::class, 'renameMachine'])
-                ->whereNumber('id')
-                ->name('machines.rename');
         });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -462,12 +439,14 @@ Route::middleware(['auth', 'active', 'absolute'])->group(function () {
 */
 
 Route::middleware('throttle:5,10')->group(function () {
+
     Route::get('/request-subscription', [SubscriptionRequestController::class, 'create'])
         ->name('subscription-requests.create');
 
     Route::post('/request-subscription', [SubscriptionRequestController::class, 'store'])
         ->name('subscription-requests.store');
 });
+
 
 /*
 |--------------------------------------------------------------------------

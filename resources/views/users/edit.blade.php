@@ -171,18 +171,25 @@
 
                         </div>
 
-                        {{-- Submit --}}
-                        <button
-                            type="submit"
-                            class="px-4 py-2 bg-gray-800 text-white rounded-md">
-                            Update User
-                        </button>
-
-                    </form>
-
+                        @error('company_id')
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ $message }}
+                        </p>
+                        @enderror
                 </div>
-            </div>
 
+                {{-- Submit --}}
+                <button
+                    type="submit"
+                    class="px-4 py-2 bg-gray-800 text-white rounded-md">
+                    Update User
+                </button>
+
+                </form>
+
+            </div>
         </div>
+
+    </div>
     </div>
 </x-app-layout>

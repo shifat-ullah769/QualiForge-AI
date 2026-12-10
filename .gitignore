@@ -27,14 +27,3 @@ Thumbs.db
 *.env
 *.env.*
 *.env-*
-# Allow the documented environment templates
-!.env.example
-!.env.docker.example
-
-# Python
-__pycache__/
-*.pyc
-.pytest_cache/
-
-# Raw training data (download from Hugging Face; see docs/AI_MODEL.md)
-ai-service/data/

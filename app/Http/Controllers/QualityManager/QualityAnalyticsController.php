@@ -122,29 +122,12 @@ class QualityAnalyticsController extends Controller
             ->count();
 
         $runningPredictions = $predictions
-            ->whereIn('status', ['queued', 'pending', 'processing', 'running'])
+            ->whereIn('status', ['pending', 'processing', 'running'])
             ->count();
 
         $demoPredictions = $predictions->filter(function ($prediction) {
-            return $prediction->isDemo();
+            return data_get($prediction->result_payload, 'demo_mode') === true;
         });
-
-        // Completed real AI predictions, oldest first (trend over time).
-        $aiPredictionInsights = $predictions
-            ->filter(fn ($prediction) => $prediction->isAi() && $prediction->status === 'completed')
-            ->sortBy('completed_at')
-            ->map(fn ($prediction) => [
-                'id' => $prediction->id,
-                'dataset' => $prediction->dataset?->name,
-                'model' => trim(($prediction->model_name ?? '') . ' v' . ($prediction->model_version ?? '')),
-                'total_records' => data_get($prediction->summary, 'total_records'),
-                'predicted_defect_records' => data_get($prediction->summary, 'predicted_defect_records'),
-                'predicted_defect_rate' => data_get($prediction->summary, 'predicted_defect_rate'),
-                'mean_failure_probability' => data_get($prediction->summary, 'mean_failure_probability'),
-                'risk_level' => data_get($prediction->summary, 'risk_level'),
-                'completed_at' => $prediction->completed_at,
-            ])
-            ->values();
 
         $demoPredictionCount = $demoPredictions->count();
 
@@ -195,8 +178,7 @@ class QualityAnalyticsController extends Controller
             'failedPredictions',
             'runningPredictions',
             'demoPredictionCount',
-            'demoPredictionInsights',
-            'aiPredictionInsights'
+            'demoPredictionInsights'
         ));
     }
 }

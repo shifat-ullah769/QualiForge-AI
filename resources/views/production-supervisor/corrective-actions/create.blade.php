@@ -26,7 +26,7 @@
                 </div>
             @endif
 
-            <form id="corrective-action-form" method="POST"
+            <form method="POST"
                   action="{{ route('production-supervisor.corrective-actions.store') }}"
                   class="ps-action-form">
                 @csrf
@@ -62,7 +62,6 @@
                                 <option value="">Not specified</option>
                                 @foreach ($assignments->whereNotNull('production_line_id')->unique('production_line_id') as $assignment)
                                     <option value="{{ $assignment->production_line_id }}"
-                                        data-factory="{{ $assignment->factory_id }}"
                                         @selected(old('production_line_id') == $assignment->production_line_id)>
                                         {{ $assignment->productionLine?->name }}
                                     </option>
@@ -76,8 +75,6 @@
                                 <option value="">Not specified</option>
                                 @foreach ($assignments->whereNotNull('machine_id')->unique('machine_id') as $assignment)
                                     <option value="{{ $assignment->machine_id }}"
-                                        data-line="{{ $assignment->production_line_id }}"
-                                        data-factory="{{ $assignment->factory_id }}"
                                         @selected(old('machine_id') == $assignment->machine_id)>
                                         {{ $assignment->machine?->name }}
                                     </option>
@@ -361,5 +358,4 @@
             .ps-form-footer a, .ps-form-footer button { width: 100%; }
         }
     </style>
-    @include('partials.location-filter', ['form' => '#corrective-action-form'])
 </x-app-layout>

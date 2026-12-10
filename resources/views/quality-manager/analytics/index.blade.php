@@ -601,33 +601,6 @@
 
             </div>
 
-            {{-- AI Prediction Insights (real model outputs only) --}}
-            <section class="qfa-panel">
-                <h2>AI Prediction Insights</h2>
-                @php $aiMaxRate = max(1, (float) collect($aiPredictionInsights)->max('predicted_defect_rate')); @endphp
-                @forelse($aiPredictionInsights as $item)
-                    <div style="display:grid;grid-template-columns:200px 1fr 120px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #1e2f44;font-size:13px;">
-                        <div>
-                            <strong>#{{ $item['id'] }}</strong> · {{ $item['dataset'] ?? 'Dataset' }}
-                            <div style="color:#64748b;font-size:11px;">{{ $item['completed_at']?->format('d M Y, h:i A') ?? '—' }} · {{ $item['model'] }}</div>
-                        </div>
-                        <div style="background:#13243b;border-radius:6px;height:12px;overflow:hidden;">
-                            <div style="height:100%;width:{{ round(100 * (float) $item['predicted_defect_rate'] / $aiMaxRate, 2) }}%;background:{{ ($item['risk_level'] ?? '') === 'high' ? '#e05252' : (($item['risk_level'] ?? '') === 'medium' ? '#e0a526' : '#4f8cf0') }};"></div>
-                        </div>
-                        <div>
-                            {{ number_format((float) $item['predicted_defect_rate'], 2) }}% predicted failures
-                            <div style="color:#64748b;font-size:11px;">{{ $item['predicted_defect_records'] }} / {{ $item['total_records'] }} records · {{ ucfirst($item['risk_level'] ?? '—') }}</div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="qfa-empty">No completed AI predictions yet.</div>
-                @endforelse
-                <div style="margin-top:12px;color:#64748b;font-size:11px;">
-                    Predicted failure rate per completed AI prediction, oldest first. Values are model outputs, not confirmed defects.
-                </div>
-            </section>
-
-            @if ($demoPredictionCount > 0)
             <div class="qfa-demo-notice">
                 <strong>Demo Environment Disclosure:</strong>
                 The prediction outputs below are illustrative demo results.
@@ -712,7 +685,6 @@
 
                 @endforelse
             </section>
-            @endif
 
             {{-- ================================================= --}}
             {{-- ANALYSIS LIMITATIONS --}}

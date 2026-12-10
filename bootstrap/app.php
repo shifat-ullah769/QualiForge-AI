@@ -12,11 +12,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // The app is only reachable through the reverse proxy (Caddy / the
-        // hosting platform). Trusting forwarded headers lets Laravel generate
-        // correct https:// URLs. Override with TRUSTED_PROXIES if needed.
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
-
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
