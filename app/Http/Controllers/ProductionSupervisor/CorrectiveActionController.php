@@ -9,6 +9,7 @@ use App\Models\ProductionLine;
 use App\Models\Machine;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CorrectiveActionController extends Controller
 {
@@ -37,7 +38,11 @@ class CorrectiveActionController extends Controller
             ->where('status', 'active')
             ->get();
 
-        abort_if($assignments->isEmpty(), 403);
+        abort_if(
+            $assignments->isEmpty(),
+            403,
+            'You have no active assignment yet. Ask your Company Administrator to assign you to a factory, production line or machine.'
+        );
 
         return view(
             'production-supervisor.corrective-actions.create',
@@ -74,18 +79,30 @@ class CorrectiveActionController extends Controller
                 ->where('factory_id', $validated['factory_id'])
                 ->exists();
 
-            abort_unless($lineExists, 403);
+            if (! $lineExists) {
+                throw ValidationException::withMessages([
+                    'production_line_id' => 'The selected production line does not belong to the selected factory.',
+                ]);
+            }
         }
 
         if (!empty($validated['machine_id'])) {
-            abort_unless(!empty($validated['production_line_id']), 422);
+            if (empty($validated['production_line_id'])) {
+                throw ValidationException::withMessages([
+                    'production_line_id' => 'Select the production line of the machine.',
+                ]);
+            }
 
             $machineExists = Machine::where('id', $validated['machine_id'])
                 ->where('company_id', $user->company_id)
                 ->where('production_line_id', $validated['production_line_id'])
                 ->exists();
 
-            abort_unless($machineExists, 403);
+            if (! $machineExists) {
+                throw ValidationException::withMessages([
+                    'machine_id' => 'The selected machine does not belong to the selected production line.',
+                ]);
+            }
         }
 
         $assignments = $user->assignments()
@@ -112,7 +129,11 @@ class CorrectiveActionController extends Controller
             return true;
         });
 
-        abort_unless($authorized, 403);
+        if (! $authorized) {
+            throw ValidationException::withMessages([
+                'factory_id' => 'You can only record corrective actions for the exact factory, production line and machine you are assigned to. Select your assigned line and machine.',
+            ]);
+        }
 
         CorrectiveAction::create([
             'company_id' => $user->company_id,

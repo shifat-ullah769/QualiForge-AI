@@ -350,7 +350,7 @@
             $defectRecords = (int) ($summary['predicted_defect_records'] ?? 0);
             $totalRecords = (int) ($summary['total_records'] ?? 0);
             $riskLevel = $summary['risk_level'] ?? '—';
-            $isDemo = (bool) ($payload['demo_mode'] ?? false);
+            $isDemo = $prediction->isDemo();
         @endphp
 
         <div class="qm-pd-container">
@@ -373,6 +373,9 @@
                 </div>
             </div>
 
+            @if ($prediction->isAi())
+                @include('predictions.partials.ai-result', ['prediction' => $prediction, 'canRetry' => false])
+            @else
             @if ($isDemo)
                 <div class="qm-pd-disclosure">
                     <strong>DEMO ENVIRONMENT:</strong>
@@ -509,6 +512,7 @@
                 @endif
             </section>
 
+            @endif
         </div>
     </div>
 </x-app-layout>

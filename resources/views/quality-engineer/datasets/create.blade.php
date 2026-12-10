@@ -267,6 +267,7 @@
             @endif
 
             <form action="{{ route('qe.datasets.store') }}"
+                  id="dataset-upload-form"
                   method="POST"
                   enctype="multipart/form-data">
 
@@ -334,6 +335,7 @@
 
                                 @foreach ($productionLines as $line)
                                     <option value="{{ $line->id }}"
+                                        data-factory="{{ $line->factory_id }}"
                                         @selected(old('production_line_id') == $line->id)>
                                         {{ $line->name }}
                                     </option>
@@ -355,8 +357,10 @@
 
                                 @foreach ($machines as $machine)
                                     <option value="{{ $machine->id }}"
+                                        data-line="{{ $machine->production_line_id }}"
+                                        data-factory="{{ $machine->productionLine?->factory_id }}"
                                         @selected(old('machine_id') == $machine->id)>
-                                        {{ $machine->name }}
+                                        {{ $machine->name }} ({{ $machine->machine_code }})
                                     </option>
                                 @endforeach
 
@@ -421,4 +425,5 @@
         </div>
     </div>
 
+    @include('partials.location-filter', ['form' => '#dataset-upload-form'])
 </x-app-layout>
